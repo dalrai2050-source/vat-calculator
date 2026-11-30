@@ -623,11 +623,11 @@
           </div>
           <div class="f"><label for="fMsg">문의 내용 (선택)</label><textarea id="fMsg" name="message" placeholder="업종, 대략적인 매출 규모, 궁금한 점을 적어 주시면 더 정확히 안내해 드립니다."></textarea></div>
           <div class="consent">
-            수집 항목: 성함·상호, 연락처, 문의 내용 · 이용 목적: 세무 상담 회신 · 보유 기간: 상담 완료 후 1년. 동의를 거부하실 수 있으며, 이 경우 상담 신청서 대신 전화나 카카오톡으로 문의해 주세요.
+            수집 항목: 성함·상호, 연락처, 문의 내용 · 이용 목적: 세무 상담 회신 · 보유 기간: 상담 완료 후 1년 · 접수 처리를 위해 구글(Google) 설문지를 이용하며, 신청 내용은 구글 서버(국외)에 저장됩니다. 동의를 거부하실 수 있으며, 이 경우 상담 신청서 대신 전화나 카카오톡으로 문의해 주세요.
             <label><input type="checkbox" id="fAgree" required> 개인정보 수집·이용에 동의합니다.</label>
           </div>
-          <button class="btn primary" type="submit" style="width:100%">상담 신청 보내기</button>
-          <p class="form-note" data-opt="email">신청서를 보내면 메일 앱이 열리며, 작성하신 내용이 사무실 이메일로 전달됩니다.</p>
+          <button class="btn primary" type="submit" id="fSubmit" style="width:100%">상담 신청 보내기</button>
+          <p class="form-note">보내기를 누르면 바로 접수되며, 대표 세무사가 확인 후 연락드립니다.</p>
           <div class="form-msg" id="formMsg" role="status"></div>
         </form>
       </div>
@@ -705,9 +705,20 @@
     if (OFFICE.kakao) el.href = OFFICE.kakao;
   });
 
+  // 상담 신청서는 구글 설문지로 접수합니다. 설문지 질문을 바꾸면 아래 entry 번호도 함께 바꿔야 합니다.
+  const GFORM = {
+    action: 'https://docs.google.com/forms/d/e/1FAIpQLSf5kwppyH0S76oLoiLmulOhhS5hrmFJ3q7HcYb3GON83xk2iw/formResponse',
+    name: 'entry.2019488488',
+    phone: 'entry.1863427749',
+    type: 'entry.1272770421',
+    topic: 'entry.163232061',
+    message: 'entry.1617661195',
+    agree: 'entry.2011928742',
+  };
   const form = document.getElementById('consultForm');
   const msg = document.getElementById('formMsg');
-  form.addEventListener('submit', e => {
+  const submitBtn = document.getElementById('fSubmit');
+  form.addEventListener('submit', async e => {
     e.preventDefault();
     const d = new FormData(form);
     const name = (d.get('name') || '').trim();
@@ -715,21 +726,25 @@
     msg.style.display = 'block';
     if (!name || !phone) { msg.textContent = '성함과 연락처를 입력해 주세요.'; return; }
     if (!document.getElementById('fAgree').checked) { msg.textContent = '개인정보 수집·이용에 동의해 주셔야 신청서를 보낼 수 있습니다.'; return; }
-    const subject = `[홈페이지 상담 신청] ${name} / ${d.get('topic')}`;
-    const body = [
-      `성함·상호: ${name}`,
-      `연락처: ${phone}`,
-      `사업자 유형: ${d.get('type')}`,
-      `상담 내용: ${d.get('topic')}`,
-      '',
-      (d.get('message') || '').trim(),
-    ].join('\n');
-    if (!OFFICE.email) {
-      msg.textContent = `온라인 신청 접수를 준비 중입니다. ${OFFICE.phone}로 전화 주시면 바로 상담해 드립니다.`;
-      return;
+    const body = new URLSearchParams();
+    body.append(GFORM.name, name);
+    body.append(GFORM.phone, phone);
+    body.append(GFORM.type, d.get('type'));
+    body.append(GFORM.topic, d.get('topic'));
+    body.append(GFORM.message, (d.get('message') || '').trim());
+    body.append(GFORM.agree, '동의합니다');
+    submitBtn.disabled = true;
+    msg.textContent = '접수 중입니다…';
+    try {
+      // 구글 설문지는 응답 내용을 돌려주지 않아(no-cors) 전송 자체가 성공하면 접수된 것으로 봅니다.
+      await fetch(GFORM.action, { method: 'POST', mode: 'no-cors', body });
+      form.reset();
+      msg.textContent = `신청이 접수되었습니다. ${OFFICE.hours ? OFFICE.hours.replace('상담 가능 시간 · ', '') + ' 중 ' : ''}대표 세무사가 직접 연락드립니다.`;
+    } catch (err) {
+      msg.textContent = `접수 중 문제가 생겼습니다. 번거로우시겠지만 ${OFFICE.phone}로 전화 주시거나 카카오톡으로 문의해 주세요.`;
+    } finally {
+      submitBtn.disabled = false;
     }
-    location.href = `mailto:${OFFICE.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    msg.textContent = `메일 앱이 열리지 않으면 ${OFFICE.phone}로 전화 주세요.`;
   });
 </script>
 </body>
