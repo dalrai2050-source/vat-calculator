@@ -169,7 +169,7 @@ def cta(title):
       <p>대표 세무사가 직접 사업 현황을 듣고 안내해 드립니다.</p>
       <div class="row">
         <a class="btn primary" href="/#contact">무료 상담 신청</a>
-        <a class="btn ghost" href="tel:0323224001">전화 032-322-4001</a>
+        <a class="btn ghost" href="tel:01074781096">전화 010-7478-1096</a>
         <a class="btn kakao" href="https://pf.kakao.com/_UexhxiX/chat" target="_blank" rel="noopener">카카오톡 상담</a>
       </div>
     </div>
