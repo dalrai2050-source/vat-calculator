@@ -117,11 +117,40 @@
   header.top .container { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
   .logo { font-weight: 900; font-size: 19px; text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
   .logo small { font-weight: 500; font-size: 12.5px; color: var(--ink-dim); margin-left: 6px; }
-  nav.menu { display: flex; gap: 20px; font-size: 14.5px; font-weight: 500; white-space: nowrap; }
+  nav.menu { display: flex; align-items: center; gap: 6px; height: 100%; }
+  .menu-item { position: relative; height: 100%; display: flex; align-items: center; }
+  .menu-item > a, .menu-item > button {
+    font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: none; border: 0; cursor: pointer;
+    padding: 8px 14px; border-radius: 10px; text-decoration: none; white-space: nowrap;
+  }
+  .menu-item > button::after { content: "▾"; font-size: 11px; margin-left: 5px; color: var(--ink-dim); }
+  .menu-item:hover > a, .menu-item:hover > button, .menu-item.open > button { background: var(--primary-bg); color: var(--primary-strong); }
+  .menu-item.current > button { color: var(--primary-strong); }
+  .dropdown {
+    position: absolute; top: calc(100% - 6px); left: 0; min-width: 190px; padding: 8px;
+    background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 34px rgba(15,23,42,.12);
+    opacity: 0; visibility: hidden; transform: translateY(6px); transition: opacity .15s ease, transform .15s ease, visibility .15s;
+  }
+  .menu-item:hover .dropdown, .menu-item:focus-within .dropdown, .menu-item.open .dropdown { opacity: 1; visibility: visible; transform: translateY(0); }
+  .dropdown a { display: block; padding: 10px 12px; border-radius: 9px; font-size: 14.5px; text-decoration: none; color: var(--ink); white-space: nowrap; }
+  .dropdown a:hover { background: var(--primary-bg); color: var(--primary-strong); }
+  .dropdown a[aria-current="page"] { color: var(--primary-strong); font-weight: 700; }
   header.top .btn { white-space: nowrap; }
-  @media (max-width: 1100px) { nav.menu { display: none; } }
-  nav.menu a { text-decoration: none; color: var(--ink-dim); }
-  nav.menu a:hover { color: var(--ink); }
+  .hamburger { display: none; background: none; border: 1px solid var(--line); border-radius: 10px; width: 42px; height: 40px; font-size: 18px; color: var(--ink); cursor: pointer; }
+  @media (max-width: 960px) {
+    .hamburger { display: inline-block; }
+    header.top .btn.sm { display: none; }
+    nav.menu {
+      position: absolute; top: 64px; left: 0; right: 0; display: none; flex-direction: column; align-items: stretch; gap: 0; height: auto;
+      background: var(--surface); border-bottom: 1px solid var(--line); padding: 8px 16px 16px; box-shadow: 0 14px 30px rgba(15,23,42,.1);
+    }
+    nav.menu.open { display: flex; }
+    .menu-item { height: auto; flex-direction: column; align-items: stretch; }
+    .menu-item > a, .menu-item > button { text-align: left; padding: 14px 6px; border-radius: 0; border-bottom: 1px solid var(--line); }
+    .menu-item:hover > a, .menu-item:hover > button { background: none; color: var(--ink); }
+    .dropdown { position: static; opacity: 1; visibility: visible; transform: none; box-shadow: none; border: 0; padding: 4px 0 8px 10px; display: none; min-width: 0; }
+    .menu-item.open .dropdown { display: block; }
+  }
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
     padding: 11px 20px; border-radius: 12px; font-weight: 700; font-size: 15px;
@@ -241,6 +270,7 @@
   .service ul { margin: 14px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14.5px; }
   .service li { padding-left: 16px; position: relative; }
   .service li::before { content: ""; position: absolute; left: 2px; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+  .service .more { margin-top: auto; padding-top: 18px; font-weight: 700; font-size: 14.5px; color: var(--primary-strong); text-decoration: none; }
   .service.main { border-color: color-mix(in srgb, var(--primary) 40%, var(--line)); }
 
   /* 대표 소개 */
@@ -321,14 +351,12 @@
   .mbar .btn.kakao { background: #fee500; color: #191919; }
 
   @media (max-width: 900px) {
-    nav.menu { display: none; }
     .grid.g3, .steps, .links { grid-template-columns: repeat(2, minmax(0,1fr)); }
     .about, .contact, .why-top { grid-template-columns: 1fr; }
     .about .portrait { max-width: 260px; }
   }
   @media (max-width: 600px) {
     .container { padding-inline: 16px; }
-    header.top .btn { display: none; }
     .hero { padding: 56px 0 48px; min-height: 0; }
     .hero .cta a { min-width: 0; flex: 1 1 calc(50% - 6px); }
     .hero .stats { grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 40px; }
@@ -361,16 +389,37 @@
 <header class="top">
   <div class="container">
     <a class="logo" href="#top">선일세무회계<small>양재혁 세무사</small></a>
-    <nav class="menu" aria-label="주요 메뉴">
-      <a href="#why">왜 선일인가</a>
-      <a href="#compare">장기근속</a>
-      <a href="#services">업무 분야</a>
-      <a href="#about">대표 세무사</a>
-      <a href="#process">진행 절차</a>
-      <a href="#faq">자주 묻는 질문</a>
-      <a data-blog href="#" target="_blank" rel="noopener">블로그 ↗</a>
+    <nav class="menu" id="menu" aria-label="주요 메뉴">
+      <div class="menu-item">
+        <button type="button" aria-expanded="false">세무기장</button>
+        <div class="dropdown">
+          <a href="/bookkeeping/personal/">개인사업자 기장</a>
+          <a href="/bookkeeping/corporate/">법인 기장 · 결산</a>
+          <a href="/bookkeeping/startup/">신규 창업자</a>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" aria-expanded="false">세무신고</button>
+        <div class="dropdown">
+          <a href="/filing/vat-income/">부가세 · 종합소득세</a>
+          <a href="/filing/corporate-tax/">법인세</a>
+          <a href="/filing/property/">양도 · 상속 · 증여</a>
+        </div>
+      </div>
+      <div class="menu-item">
+        <button type="button" aria-expanded="false">선일세무회계</button>
+        <div class="dropdown">
+          <a href="/#about">대표 세무사 소개</a>
+          <a href="/#compare">장기근속 이야기</a>
+          <a href="/#contact">오시는 길</a>
+        </div>
+      </div>
+      <div class="menu-item"><a href="https://blog.naver.com/suniltax1" target="_blank" rel="noopener">블로그 ↗</a></div>
     </nav>
-    <a class="btn primary sm" href="#contact">상담 신청</a>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn primary sm" href="/#contact">상담 신청</a>
+      <button class="hamburger" id="hamburger" aria-label="메뉴 열기" aria-controls="menu" aria-expanded="false">☰</button>
+    </div>
   </div>
 </header>
 
@@ -496,6 +545,7 @@
           <h3>개인사업자 기장</h3>
           <p>장부 작성부터 신고까지 매달 챙기고, 절세할 수 있는 부분을 미리 알려 드립니다.</p>
           <ul><li>복식부기·간편장부 작성</li><li>부가가치세 신고</li><li>종합소득세 신고</li><li>원천세·4대보험 신고</li></ul>
+          <a class="more" href="/bookkeeping/personal/">자세히 보기 →</a>
         </div>
         <div class="card service main">
           <img class="thumb" src="img/svc-corporate.jpg" alt="도심의 업무용 빌딩" width="800" height="534" loading="lazy">
@@ -503,6 +553,7 @@
           <h3>법인 기장 · 결산</h3>
           <p>법인의 회계 처리와 결산, 세무조정까지 한 팀이 연속해서 관리합니다.</p>
           <ul><li>회계 처리 및 결산</li><li>법인세 신고·세무조정</li><li>부가가치세·원천세 신고</li><li>재무제표 작성</li></ul>
+          <a class="more" href="/bookkeeping/corporate/">자세히 보기 →</a>
         </div>
         <div class="card service">
           <img class="thumb" src="img/svc-advice.jpg" alt="상담을 마치고 악수하는 두 사람의 손" width="800" height="534" loading="lazy">
@@ -510,6 +561,7 @@
           <h3>창업 · 세무 상담</h3>
           <p>사업을 시작할 때와 중요한 결정을 앞둔 순간에 대표 세무사가 직접 상담합니다.</p>
           <ul><li>사업자등록·개인/법인 선택 상담</li><li>세무 일정 안내</li><li>양도·상속·증여 상담</li><li>세무조사 대응</li></ul>
+          <a class="more" href="/bookkeeping/startup/">자세히 보기 →</a>
         </div>
       </div>
     </div>
@@ -694,6 +746,24 @@
   });
   document.querySelectorAll('[data-tel]').forEach(el => {
     el.href = 'tel:' + OFFICE.phone.replace(/[^0-9+]/g, '');
+  });
+  // 모바일: 햄버거로 메뉴 열기, 항목을 눌러 세부 메뉴 펼치기
+  const menu = document.getElementById('menu');
+  const ham = document.getElementById('hamburger');
+  ham.addEventListener('click', () => {
+    const open = menu.classList.toggle('open');
+    ham.setAttribute('aria-expanded', open);
+  });
+  document.querySelectorAll('.menu-item > button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const item = btn.parentElement;
+      const open = !item.classList.contains('open');
+      document.querySelectorAll('.menu-item.open').forEach(i => { i.classList.remove('open'); i.querySelector('button')?.setAttribute('aria-expanded', 'false'); });
+      if (open) { item.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); }
+    });
+  });
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.menu-item')) document.querySelectorAll('.menu-item.open').forEach(i => i.classList.remove('open'));
   });
   document.querySelectorAll('[data-blog]').forEach(el => {
     el.href = OFFICE.blog;
