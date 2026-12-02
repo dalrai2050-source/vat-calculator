@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://www.suniltax.co.kr/</loc>
-  </url>
-  <url>
-    <loc>https://www.suniltax.co.kr/vat/</loc>
-  </url>
+  <url><loc>https://www.suniltax.co.kr/</loc></url>
+  <url><loc>https://www.suniltax.co.kr/bookkeeping/personal/</loc></url>
+  <url><loc>https://www.suniltax.co.kr/bookkeeping/corporate/</loc></url>
+  <url><loc>https://www.suniltax.co.kr/bookkeeping/startup/</loc></url>
+  <url><loc>https://www.suniltax.co.kr/filing/vat-income/</loc></url>
+  <url><loc>https://www.suniltax.co.kr/filing/corporate-tax/</loc></url>
+  <url><loc>https://www.suniltax.co.kr/filing/property/</loc></url>
+  <url><loc>https://www.suniltax.co.kr/vat/</loc></url>
 </urlset>
