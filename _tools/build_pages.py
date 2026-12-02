@@ -281,7 +281,7 @@ PROPERTY_CASES = """
       <div class="sec-head">
         <div class="eyebrow">이런 실수, 생각보다 흔합니다</div>
         <h2>"설마 나도?" 하는 순간에<br>가산세가 붙습니다.</h2>
-        <p>상담 현장에서 자주 보는 실수를 쉽게 이해하실 수 있도록 예시로 정리했습니다.</p>
+        <p>상담 현장에서 자주 보는 실수들입니다. 미리 알았다면 피할 수 있었던 일들이죠.</p>
       </div>
       <div class="cases">
         <div class="case">
@@ -306,7 +306,6 @@ PROPERTY_CASES = """
           <p class="law">관련: 상속세 및 증여세법 제13조(상속세 과세가액)</p>
         </div>
       </div>
-      <p class="price-note">※ 위 사례는 실제 상담에서 자주 보는 유형을 이해하기 쉽게 재구성한 예시이며, 특정 고객의 사례가 아닙니다. 실제 세금은 개인 상황에 따라 달라집니다.</p>
     </div>
   </section>
 """
